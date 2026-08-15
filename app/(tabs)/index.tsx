@@ -1,28 +1,109 @@
-import { View, Text, ImageBackground } from 'react-native';
-import { auth } from '@/firebase/auth';
-import { db } from '@/firebase/firestore';
+import { ScrollView, StyleSheet, View  } from 'react-native';
 
-console.log(auth);
-console.log(db);
+import ScreenContainer from '@/components/ScreenContainer';
 
-export default function HomeScreen() {
+import EnTeteAccueil from '@/components/accueil/EnTeteAccueil';
+import BoutonSOS from '@/components/accueil/BoutonSOS';
+import CarteStatut from '@/components/accueil/CarteStatut';
+import CarteAction from '@/components/accueil/CarteAction';
+import IndicateurPagination from '@/components/accueil/IndicateurPagination';
+import { router } from 'expo-router';
+import { useAuth } from "@/hooks/useAuth";
+
+
+/**
+ * ============================================================
+ * Page d'accueil principale.
+ */
+export default function AccueilScreen() {
+  const { user } = useAuth();
   return (
-    <ImageBackground
-      source={require('../../assets/images/imj/imj5.jpg')}
-      style={{ flex: 1 }}
-      resizeMode="cover"
-    >
+
+    <ScreenContainer>
+
       <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
+        style={styles.container}
       >
-        <Text style={{ color: 'white', fontSize: 30  }}>
-          SAFETY
-        </Text>
-      </View>
-    </ImageBackground>
+
+        {/* En-tête */}
+      <EnTeteAccueil />
+
+        <BoutonSOS />
+
+        {/* Carte statut actuel */}
+        <CarteStatut />
+
+        {/* Cartes d'actions */}
+        {/* Cartes d'actions */}
+        <View style={styles.actionsContainer}>
+
+          <CarteAction
+            icon="people"
+            title="Contacts"
+            title2="bbbb"
+            color="#809cf7"
+             onPress={() => router.push('./contact/')}
+          />
+
+          <CarteAction
+            icon="location"
+            title="Position"
+            title2="bbbb"
+
+            color="#0faf7f"
+
+             onPress={() => router.push('./contacts/position/')}
+          />
+
+          <CarteAction
+            icon="time"
+            title="Historique"
+            title2="bbbb"
+            color="#dfb04b"
+             onPress={() => router.push('./historique/')}
+          />
+
+        </View>
+
+        {/* Indicateur de pagination */}
+        <IndicateurPagination
+
+          currentIndex={0}
+
+
+      />
+
+
+    </View>
+
+    </ScreenContainer>
   );
+
 }
+
+const styles = StyleSheet.create({
+
+  container:{
+
+    paddingHorizontal:22,
+
+    paddingTop:65,
+
+    paddingBottom:40,
+
+    flexGrow:1,
+
+  },
+
+  actionsContainer:{
+
+  flexDirection:'row',
+  justifyContent:'center',
+
+  width:'100%',
+
+},
+
+
+
+});
