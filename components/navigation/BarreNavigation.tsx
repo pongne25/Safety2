@@ -98,15 +98,16 @@ const styles = StyleSheet.create({
 
     right: 22,
 
-    bottom: 25,
+    bottom: 7,
 
-    height: 70,
+    height: 90,
 
     justifyContent: 'center',
 
     flex: 1,
   
     alignItems: 'center',
+
 
 
 

@@ -9,9 +9,16 @@ import {
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { Alert } from "react-native";
+import { supprimerDocument } 
+from 
+"@/services/firestoreActions/supprimerDocument";
+
+import { useContacts } from "@/hooks/useContact";
 
 interface Props {
   contact: any;
+  isEmergency?:boolean;
 }
 
 /**
@@ -22,7 +29,10 @@ interface Props {
  * ==========================================================
  */
 
-export default function ContactCard({ contact }: Props) {
+export default function ContactCard({ 
+  contact, 
+  isEmergency = false,
+}: Props) {
 
   /**
    * Initiales
@@ -40,9 +50,32 @@ export default function ContactCard({ contact }: Props) {
    */
   const formattedPhone =
     contact.phone?.replace(
-      /(\d{2})(?=\d)/g,
+        /(\d{2})(?=\d)/g,
       '$1 '
     );
+    const { deleteContact } = useContacts();
+    
+   async function confirmerSuppression() {
+  Alert.alert(
+    "Supprimer le contact",
+    `Voulez-vous supprimer ${contact.fullName} ?`,
+    [
+      { text: "Annuler", style: "cancel" },
+      {
+        text: "Supprimer",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteContact(contact.id);
+          } catch (error) {
+            console.error(error);
+            Alert.alert("Erreur", "Impossible de supprimer le contact.");
+          }
+        },
+      },
+    ]
+  );
+}
 
   return (
 
@@ -118,36 +151,44 @@ export default function ContactCard({ contact }: Props) {
           Boutons
       ======================================== */}
 
-      <View style={styles.actions}>
+<View style={styles.actions}>
+  {isEmergency ? (
+    <View style={styles.actionButton}>
+      <Ionicons
+        name="help-buoy-sharp"
+        size={35}
+        color="red"
+      />
 
-        <TouchableOpacity
-          style={styles.actionButton}
-        >
+    </View>
+  ) : (
+    <>
+      <TouchableOpacity
+        style={styles.actionButton}
+        onPress={confirmerSuppression}
+      >
+        <Ionicons
+          name="trash-outline"
+          size={20}
+          color="#FF6B6B"
+        />
+      </TouchableOpacity>
 
-          <Ionicons
-            name="call"
-            size={20}
-            color="#77B6FF"
-          />
-
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            styles.messageButton,
-          ]}
-        >
-
-          <Ionicons
-            name="chatbubble-ellipses"
-            size={20}
-            color="#FFFFFF"
-          />
-
-        </TouchableOpacity>
-
-      </View>
+      <TouchableOpacity
+        style={[
+          styles.actionButton,
+          styles.messageButton,
+        ]}
+      >
+        <Ionicons
+          name="chatbubble-ellipses"
+          size={20}
+          color="#FFFFFF"
+        />
+      </TouchableOpacity>
+    </>
+  )}
+</View>
 
     </LinearGradient>
 

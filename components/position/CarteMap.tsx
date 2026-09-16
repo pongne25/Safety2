@@ -1,109 +1,76 @@
-import React, { useEffect, useRef } from 'react';
-import BoutonLocalisation from './BoutonLocalisation';
-import BoutonPartager from './BoutonPartager';
-import { Share, TouchableOpacity } from 'react-native';
-import CarteInformations from './CarteInformations';
-
-
+import React, { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
   Text,
-} from 'react-native';
+  Share,
+  TouchableOpacity,
+  Linking,
+} from "react-native";
 
 import MapView, {
   Marker,
   Circle,
-  PROVIDER_GOOGLE,
   Region,
-} from 'react-native-maps';
+} from "react-native-maps";
 
-import * as Location from 'expo-location';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import * as Location from "expo-location";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 
-/**
- * ==========================================================
- * CarteMap
- *
- * Affiche :
- * - La carte
- * - Le marqueur utilisateur
- * - Le cercle de précision GPS
- * ==========================================================
- */
+import BoutonLocalisation from "./BoutonLocalisation";
+import BoutonPartager from "./BoutonPartager";
+import CarteInformations from "./CarteInformations";
 
 interface Props {
-
   location: Location.LocationObject | null;
-
   adresse: Location.LocationGeocodedAddress | null;
-
 }
 
 export default function CarteMap({
-
   location,
   adresse,
-
 }: Props) {
-
   const mapRef = useRef<MapView>(null);
 
-  useEffect(() => {
+  const [mapType, setMapType] = useState<
+    "standard" | "satellite" | "hybrid"
+  >("standard");
 
+  useEffect(() => {
     if (!location) return;
 
     const region: Region = {
-
       latitude: location.coords.latitude,
-
       longitude: location.coords.longitude,
-
       latitudeDelta: 0.005,
-
       longitudeDelta: 0.005,
-      
-
     };
 
     mapRef.current?.animateToRegion(region, 1000);
-
   }, [location]);
 
   if (!location) {
-
     return <View style={styles.map} />;
-
   }
 
   const centrerCarte = () => {
+    mapRef.current?.animateToRegion(
+      {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        latitudeDelta: 0.005,
+        longitudeDelta: 0.005,
+      },
+      800
+    );
+  };
 
-  if (!location) return;
+  const partagerPosition = async () => {
+    const latitude = location.coords.latitude;
+    const longitude = location.coords.longitude;
 
-  mapRef.current?.animateToRegion({
-
-    latitude: location.coords.latitude,
-
-    longitude: location.coords.longitude,
-
-    latitudeDelta: 0.005,
-
-    longitudeDelta: 0.005,
-
-  }, 800);
-
-};
-
-const partagerPosition = async () => {
-
-  if (!location) return;
-
-  const latitude = location.coords.latitude;
-  const longitude = location.coords.longitude;
-
-  const message =
-`🚨 Ma position actuelle
+    const message = `🚨 Ma position actuelle
 
 Latitude : ${latitude}
 
@@ -111,208 +78,219 @@ Longitude : ${longitude}
 
 https://maps.google.com/?q=${latitude},${longitude}`;
 
-  await Share.share({
- 
-    message,
+    await Share.share({ message });
+  };
 
-  });
+  const ouvrirGoogleMaps = () => {
+    const lat = location.coords.latitude;
+    const lng = location.coords.longitude;
 
-};
+    Linking.openURL(
+      `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+    );
+  };
+
+  const changerTypeCarte = () => {
+    if (mapType === "standard") {
+      setMapType("satellite");
+    } else if (mapType === "satellite") {
+      setMapType("hybrid");
+    } else {
+      setMapType("standard");
+    }
+  };
+
   return (
+    <View style={styles.container}>
+      {/* HEADER */}
 
-    
-
-  <View style={styles.container}> 
-
-
-   <View style={styles.header}>
-            <TouchableOpacity style={styles.headerIcon}
-        onPress={() => router.back()}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.headerIcon}
+          onPress={() => router.back()}
         >
-            <Ionicons
+          <Ionicons
             name="arrow-back"
-            size={30}
+            size={28}
             color="white"
-            />
-
+          />
         </TouchableOpacity>
 
-        
-                    <Text style={styles.headerText}>
-                       Ma Position
-                    </Text>
+        <Text style={styles.headerText}>
+          Ma Position
+        </Text>
 
-    </View>
+        <View style={{ width: 28 }} />
+      </View>
 
-    <MapView
+      {/* CARTE */}
 
-      ref={mapRef}
-
-      provider={PROVIDER_GOOGLE}
-
-      style={styles.map}
-
-      showsCompass={false}
-
-      showsTraffic={false}
-
-      showsBuildings
-
-      showsUserLocation={false}
-
-      initialRegion={{
-
-        latitude: location.coords.latitude,
-
-        longitude: location.coords.longitude,
-
-        latitudeDelta: 0.005,
-
-        longitudeDelta: 0.005,
-
-      }}
-
-    >
-
- 
-
-
-      {/* Cercle de précision */}
-
-      <Circle
-
-        center={{
-
+      <MapView
+        ref={mapRef}
+        style={styles.map}
+        mapType={mapType}
+        initialRegion={{
           latitude: location.coords.latitude,
-
           longitude: location.coords.longitude,
-
+          latitudeDelta: 0.005,
+          longitudeDelta: 0.005,
         }}
-
-        radius={location.coords.accuracy ?? 20}
-
-        strokeWidth={2}
-
-        strokeColor="rgba(47,128,237,0.45)"
-
-        fillColor="rgba(47,128,237,0.18)"
-
-      />
-
-      {/* Marqueur */}
-
-      <Marker
-
-        coordinate={{
-
-          latitude: location.coords.latitude,
-
-          longitude: location.coords.longitude,
-
-        }}
-
+        showsCompass
+        showsScale
+        showsTraffic
+        showsBuildings
+        showsIndoors
+        toolbarEnabled
+        zoomEnabled
+        scrollEnabled
+        rotateEnabled
+        pitchEnabled
+        showsMyLocationButton={false}
+        showsUserLocation={false}
       >
+        <Circle
+          center={{
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          }}
+          radius={location.coords.accuracy ?? 20}
+          strokeWidth={2}
+          strokeColor="rgba(47,128,237,0.45)"
+          fillColor="rgba(47,128,237,0.18)"
+        />
 
-        <View style={styles.marker} />
+        <Marker
+          coordinate={{
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          }}
+        >
+          <View style={styles.marker} />
+        </Marker>
+      </MapView>
 
-      </Marker>
+      {/* BOUTON LAYERS */}
 
-    </MapView>
+      <TouchableOpacity
+        style={styles.layersButton}
+        onPress={changerTypeCarte}
+      >
+        <Ionicons
+          name="layers"
+          size={22}
+          color="white"
+        />
+      </TouchableOpacity>
 
-    <BoutonLocalisation
+      {/* BOUTON NAVIGATION */}
 
-  onPress={centrerCarte}
+      <TouchableOpacity
+        style={styles.navigateButton}
+        onPress={ouvrirGoogleMaps}
+      >
+        <Ionicons
+          name="navigate"
+          size={22}
+          color="white"
+        />
+      </TouchableOpacity>
 
-/>
+      <BoutonLocalisation onPress={centrerCarte} />
 
-<BoutonPartager
+      <BoutonPartager onPress={partagerPosition} />
 
-  onPress={partagerPosition}
-
-/>
-
-<CarteInformations
-
-  location={location}
-
-  adresse={adresse}
-
-/>
-
-</View>
-);
-
-
-  
-
+      <CarteInformations
+        location={location}
+        adresse={adresse}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
 
   map: {
-
     flex: 1,
-
   },
 
   marker: {
-
     width: 20,
-
     height: 20,
-
     borderRadius: 10,
-
-    backgroundColor: '#2F80ED',
-
+    backgroundColor: "#2F80ED",
     borderWidth: 4,
-
-    borderColor: '#FFFFFF',
-
+    borderColor: "#FFFFFF",
   },
 
-  container: {
+  header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
 
-  flex: 1,
+    height: 105,
 
-},
+    backgroundColor: "rgba(23,37,67,0.92)",
 
-  header:{
+    zIndex: 20,
 
-    backgroundColor:'#172543',
-    
-    opacity:0.9,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
 
-    width:375,
-
-    height:115,
-
-    paddingTop:50,
-
-    position:'absolute',
-
-    zIndex:10,
-
-    padding:6,
-
-  },
-  headerIcon:{
-    top:5,
+    paddingHorizontal: 18,
+    paddingBottom: 15,
   },
 
-  headerText:{
-    color:'white',
+  headerIcon: {
+    width: 32,
+    alignItems: "flex-start",
+  },
 
-    textAlign:'center',
-
-    alignItems:"center",
-
-    fontWeight: '600',
-
+  headerText: {
+    flex: 1,
+    textAlign: "center",
+    color: "#FFFFFF",
     fontSize: 22,
-    top:-10
-
-
+    fontWeight: "700",
   },
 
+  layersButton: {
+    position: "absolute",
+    top: 105,
+    right: 15,
+
+    width: 48,
+    height: 48,
+
+    borderRadius: 24,
+
+    backgroundColor: "#172543",
+
+    justifyContent: "center",
+    alignItems: "center",
+
+    elevation: 8,
+  },
+
+  navigateButton: {
+    position: "absolute",
+    top: 160,
+    right: 15,
+
+    width: 48,
+    height: 48,
+
+    borderRadius: 24,
+
+    backgroundColor: "#176EFF",
+
+    justifyContent: "center",
+    alignItems: "center",
+
+    elevation: 8,
+  },
 });

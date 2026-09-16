@@ -1,62 +1,84 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from "@/hooks/useAuth";
-
+import { router } from 'expo-router';
+import React, { useEffect, useState } from "react";
+import {
+  obtenirConversations,
+} from "@/services/messagerie/obtenirConversations";
+import { Image } from 'react-native';
 
 
 export default function EnTeteAccueil(){
 
   
-
   const { user } = useAuth();
+const [nouveauxMessages, setNouveauxMessages] = useState(0);
 
+useEffect(() => {
+  if (!user?.uid) return;
+
+  const unsubscribe = obtenirConversations(user.uid, (conversations) => {
+    const total = conversations.reduce(
+      (sum, c: any) => sum + (c.unreadCount || 0),
+      0
+    );
+
+    setNouveauxMessages(total);
+  });
+
+  return unsubscribe;
+}, [user?.uid]);
 
   return (
 
     <View style={styles.container}>
 
-      {/* Partie gauche */}
+      {/* Partie gauche */} 
       <View style={styles.leftContainer}>
 
-        <Text style={styles.title}>
-            SAFET-Y
+    
+    <Image
+    source={require("@/assets/images/logoSafety.png")}
+    style={styles.title}
+    
+  />
+        <Text style={styles.subtitle2}>
+         Votre sécurié est notre priorité
+          </Text>
 
-        </Text>
+      
 
         <Text style={styles.subtitle1}>
       Bonjour, {user?.firstName ?? "Utilisateur"} 👋
     
-        </Text>
+        </Text> 
         
 
-        <Text style={styles.subtitle2}>
-          Tout est normal
-          </Text>
+  
 
       </View>
 
       {/* Bouton notification */}
       <TouchableOpacity
-        activeOpacity={0.8}
-        style={styles.notificationButton}
-      >
+      activeOpacity={0.8}
+      style={styles.notificationButton}
+      onPress={() => router.push("/messagerie/Discussions")}
+    >
+      <Ionicons
+        name="chatbubble-ellipses-outline"
+        size={28}
+        color="#FFFFFF"
+      />
 
-        <Ionicons
-          name="notifications-outline"
-          size={28}
-          color="#FFFFFF"
-        />
-
-        {/* Badge rouge */}
+      {nouveauxMessages > 0 && (
         <View style={styles.badge}>
-
           <Text style={styles.badgeText}>
-            1
+            {nouveauxMessages > 99 ? "99+" : nouveauxMessages}
           </Text>
-
         </View>
-
-      </TouchableOpacity>
+      )}
+    </TouchableOpacity>
 
     </View>
 
@@ -86,14 +108,11 @@ const styles = StyleSheet.create({
 
   title: {
 
-    color: '#FFFFFF',
-
-    fontSize: 22 ,
-
-    fontWeight: '800',
-
-    marginBottom: 15,
-
+    width: 170,
+      height: 60,
+      resizeMode: "contain",
+      left:-20,
+      top:-10
   },
 
   wave: {

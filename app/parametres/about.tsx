@@ -10,6 +10,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack } from "expo-router";
+import { Image } from "react-native";
 
 export default function AboutScreen() {
   return (
@@ -37,7 +38,7 @@ export default function AboutScreen() {
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>
-          À propos de Safety
+          À propos
         </Text>
 
         <View style={styles.headerSpace} />
@@ -49,17 +50,14 @@ export default function AboutScreen() {
       >
         {/* LOGO */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Ionicons
-              name="shield-checkmark"
-              size={58}
-              color="#FFFFFF"
+        <Image
+              source={require("@/assets/images/logoSafety.png")}
+              style={styles.logoHeader}
             />
-          </View>
 
-          <Text style={styles.appName}>
+          {/* <Text style={styles.appName}>
             Safety
-          </Text>
+          </Text> */}
 
           <Text style={styles.tagline}>
             Votre sécurité, notre priorité.
@@ -203,11 +201,12 @@ export default function AboutScreen() {
 
         {/* FOOTER */}
         <View style={styles.footer}>
-          <Ionicons
-            name="shield-checkmark"
-            size={20}
-            color="#4DA3FF"
-          />
+
+            <Image
+              source={require("@/assets/images/logoS.png")}
+              style={styles.logoCircle}
+            />
+          
 
           <Text style={styles.footerText}>
             Safety
@@ -338,7 +337,7 @@ const styles = StyleSheet.create({
   },
 
   headerSpace: {
-    width: 42,
+    width: 200,
   },
 
   scrollContent: {
@@ -348,18 +347,19 @@ const styles = StyleSheet.create({
 
   logoContainer: {
     alignItems: "center",
-    paddingTop: 30,
     paddingBottom: 22,
   },
 
-  logoCircle: {
-    width: 105,
-    height: 105,
-    borderRadius: 52.5,
+  logoHeader: {
+    width: 370,
+    height: 150,
+    // borderRadius: 90,
+    borderTopWidth:0.5,
+    borderColor: "rgba(255,255,255,0.07)",
     backgroundColor: "#1677D2",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#1677D2",
+    shadowColor: "#f2f7fc",
     shadowOpacity: 0.35,
     shadowRadius: 15,
     shadowOffset: {
@@ -502,11 +502,31 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
 
+  
+  logoCircle: {
+    width: 60,
+    height: 50,
+    borderRadius: 30,
+    borderTopWidth:0.5,
+    borderColor: "rgba(255,255,255,0.07)",
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#f2f7fc",
+    shadowOpacity: 0.35,
+    shadowRadius: 15,
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+    elevation: 8,
+  },
+
+
   footerText: {
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "700",
-    marginTop: 5,
+    marginTop: 2,
   },
 
   copyright: {

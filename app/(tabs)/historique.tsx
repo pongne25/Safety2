@@ -1,101 +1,84 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
+import { View, StyleSheet } from "react-native";
 
-import {
-  View,
-  StyleSheet,
-} from 'react-native';
-
-import ScreenContainer from '@/components/ScreenContainer';
-import HeaderHistorique from '@/components/historique/HeaderHistorique';
-import FiltreHistorique from '@/components/historique/FiltreHistorique';
+import ScreenContainer from "@/components/ScreenContainer";
+import HeaderHistorique from "@/components/historique/HeaderHistorique";
+import FiltreHistorique from "@/components/historique/FiltreHistorique";
 import ListeHistorique, {
   HistoriqueItem,
-} from '@/components/historique/ListeHistorique';
+} from "@/components/historique/ListeHistorique";
+
+import { useAuth } from "@/hooks/useAuth";
+import {
+  obtenirHistoriqueAlertes,
+  HistoriqueAlerte,
+} from "@/services/historique/obtenirHistoriqueAlertes";
 
 export default function HistoriqueScreen() {
+  const [filtre, setFiltre] = useState("Toutes");
+  const [alertes, setAlertes] = useState<HistoriqueAlerte[]>([]);
 
-  const [filtre, setFiltre] = useState('Toutes');
+  const { user } = useAuth();
 
-  /**
-   * ==========================================
-   * Données temporaires
-   * ==========================================
-   */
-  const historiques: HistoriqueItem[] = [
+  useEffect(() => {
+    if (!user?.uid) return;
 
-    {
-      id: '1',
-      type: 'SOS',
-      icon: 'warning',
-      iconColor: '#FFFFFF',
-      iconBackground: '#E5485B',
-      title: 'Alerte SOS déclenchée',
-      date: "Aujourd'hui, 10:23",
-      description: 'Position partagée',
-    },
+    const unsubscribe = obtenirHistoriqueAlertes(
+      user.uid,
+      setAlertes
+    );
 
-    {
-      id: '2',
-      type: 'Position',
-      icon: 'location',
-      iconColor: '#FFFFFF',
-      iconBackground: '#3A82F7',
-      title: 'Position envoyée',
-      date: "Aujourd'hui, 10:15",
-      description: 'Manuellement',
-    },
+    return unsubscribe;
+  }, [user?.uid]);
 
-    {
-      id: '3',
-      type: 'Système',
-      icon: 'shield-checkmark',
-      iconColor: '#FFFFFF',
-      iconBackground: '#2FC36E',
-      title: 'Vérification sécurité',
-      date: 'Hier, 22:10',
-      description: 'Tout est normal',
-    },
+  const historiques: HistoriqueItem[] = useMemo(() => {
+    return alertes.map((alerte) => ({
+      id: alerte.id,
+      type: "SOS",
+      direction: alerte.direction,
 
-    {
-      id: '4',
-      type: 'SOS',
-      icon: 'warning',
-      iconColor: '#FFFFFF',
-      iconBackground: '#E5485B',
-      title: 'Alerte SOS déclenchée',
-      date: 'Hier, 18:42',
-      description: 'Position partagée',
-    },
+      icon:
+        alerte.direction === "sent"
+          ? "arrow-up"
+          : "arrow-down",
 
-    {
-      id: '5',
-      type: 'Position',
-      icon: 'location',
-      iconColor: '#FFFFFF',
-      iconBackground: '#3A82F7',
-      title: 'Position envoyée',
-      date: 'Hier, 09:30',
-      description: 'Manuellement',
-    },
+      iconColor: "#FFFFFF",
 
-  ];
+      iconBackground:
+        alerte.direction === "sent"
+          ? "#E5485B"
+          : "#3A82F7",
 
-  /**
-   * ==========================================
-   * Filtrage
-   * ==========================================
-   */
+      title:
+        alerte.direction === "sent"
+          ? alerte.receiverName || "Alerte envoyée"
+          : alerte.senderName || "Alerte reçue",
+
+      date: alerte.createdAt
+        ? `${alerte.createdAt.toLocaleDateString()} • ${alerte.createdAt.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`
+        : "Date inconnue",
+
+      description:
+        alerte.direction === "sent"
+          ? `Vers ${alerte.receiverName}`
+          : `De ${alerte.senderName}`,
+
+      status: alerte.status,
+    }));
+  }, [alertes]);
+
   const dataFiltree =
-    filtre === 'Toutes'
+    filtre === "Toutes"
       ? historiques
       : historiques.filter(
           (item) => item.type === filtre
         );
 
   return (
-
     <ScreenContainer>
-
       <View style={styles.container}>
 
         <HeaderHistorique total={historiques.length} />
@@ -110,23 +93,12 @@ export default function HistoriqueScreen() {
         />
 
       </View>
-
     </ScreenContainer>
-
   );
-
 }
 
 const styles = StyleSheet.create({
-
   container: {
-
     flex: 1,
-
-    paddingTop: 55,
-
-    paddingHorizontal: 20,
-
   },
-
 });

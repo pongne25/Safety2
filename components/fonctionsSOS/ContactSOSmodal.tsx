@@ -8,9 +8,13 @@ import {
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Alert } from "react-native";
+import { obtenirUtilisateurParTelephone } 
+  from "@/services/messagerie/obtenirUtilisateurParTelephone";
 
 export interface SOSContact {
-  id: string;
+  id: string;         // id kontak la
+  userId?: string;    // UID Firebase itilizate kontak sa nan Safety
   fullName: string;
   phone?: string;
   email?: string;
@@ -20,6 +24,8 @@ export interface SOSContact {
 interface ContactSOSModalProps {
   visible: boolean;
   contacts: SOSContact[];
+  title?: string;
+  subtitle?: string;
   onClose: () => void;
   onSelect: (contact: SOSContact) => void;
 }
@@ -27,9 +33,12 @@ interface ContactSOSModalProps {
 export default function ContactSOSModal({
   visible,
   contacts,
+  title = "Choisir un contact",
+  subtitle = "Sélectionnez un contact",
   onClose,
   onSelect,
 }: ContactSOSModalProps) {
+
   return (
     <Modal
       visible={visible}
@@ -43,13 +52,13 @@ export default function ContactSOSModal({
           {/* HEADER */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>
-                Choisir un contact
-              </Text>
+             <Text style={styles.title}>
+              {title}
+            </Text>
 
-              <Text style={styles.subtitle}>
-                À qui souhaitez-vous envoyer l'alerte ?
-              </Text>
+            <Text style={styles.subtitle}>
+              {subtitle}
+            </Text>
             </View>
 
             <TouchableOpacity
@@ -92,8 +101,35 @@ export default function ContactSOSModal({
                 <TouchableOpacity
                   activeOpacity={0.8}
                   style={styles.contact}
-                  onPress={() => onSelect(item)}
-                >
+
+
+            onPress={async () => {
+              if (!item.phone) {
+                Alert.alert(
+                  "Erreur",
+                  "Ce contact n'a pas de numéro."
+                );
+                return;
+              }
+
+              const utilisateurSafety =
+                await obtenirUtilisateurParTelephone(item.phone);
+
+              if (!utilisateurSafety) {
+                Alert.alert(
+                  "Compte Safety introuvable",
+                  "Ce contact n'a pas de compte Safety."
+                );
+                return;
+              }
+
+              onSelect({
+                ...item,
+                userId: utilisateurSafety.uid,
+              });
+            }}               
+
+          >
                   {/* AVATAR */}
 
                   <View style={styles.avatar}>

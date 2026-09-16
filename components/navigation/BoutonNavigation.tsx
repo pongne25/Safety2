@@ -333,6 +333,8 @@ const styles = StyleSheet.create({
 
     flexDirection: 'column',
 
+    paddingBottom:16
+
   },
 
 

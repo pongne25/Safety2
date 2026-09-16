@@ -4,19 +4,32 @@ import ScreenContainer from '@/components/ScreenContainer';
 
 import EnTeteAccueil from '@/components/accueil/EnTeteAccueil';
 import BoutonSOS from '@/components/accueil/BoutonSOS';
-import CarteStatut from '@/components/accueil/CarteStatut';
+import CarteMedia from '@/components/accueil/CarteMedia';
 import CarteAction from '@/components/accueil/CarteAction';
 import IndicateurPagination from '@/components/accueil/IndicateurPagination';
 import { router } from 'expo-router';
 import { useAuth } from "@/hooks/useAuth";
-
-
-/**
- * ============================================================
- * Page d'accueil principale.
- */
+import { useContacts } from "@/hooks/useContact";
+import { useState } from 'react';
+import AppareilModal from '@/components/appareilConnecté/appareilModal';
+import { Image
+  
+ } from 'react-native';
 export default function AccueilScreen() {
   const { user } = useAuth();
+const { contacts } = useContacts();
+
+const [appareilModalVisible, setAppareilModalVisible] = useState(false);
+
+//   const lancerPhoto = () => {
+//   ouvrirSelectionContact((contact) => {
+//     setContactPhoto(contact);
+//     setCameraVisible(true);
+//   });
+// };
+
+{/* <CarteMedia onPhotoPress={lancerPhoto} /> */}
+
   return (
 
     <ScreenContainer>
@@ -25,24 +38,23 @@ export default function AccueilScreen() {
         style={styles.container}
       >
 
-        {/* En-tête */}
       <EnTeteAccueil />
 
         <BoutonSOS />
 
-        {/* Carte statut actuel */}
-        <CarteStatut />
+      <CarteMedia
+        onPhotoPress={() => {}}
+        contacts={contacts}
+      />
 
-        {/* Cartes d'actions */}
-        {/* Cartes d'actions */}
         <View style={styles.actionsContainer}>
 
           <CarteAction
-            icon="people"
-            title="Contacts"
-            title2="bbbb"
-            color="#809cf7"
-             onPress={() => router.push('./contact/')}
+            icon="information-circle-sharp"
+            title="Info"
+            title2="informations"
+            color="#6793f1"
+             onPress={() => router.push('./info/info/')}
           />
 
           <CarteAction
@@ -52,29 +64,30 @@ export default function AccueilScreen() {
 
             color="#0faf7f"
 
-             onPress={() => router.push('./contacts/position/')}
+             onPress={() => router.push('./position/position/')}
           />
 
           <CarteAction
-            icon="time"
-            title="Historique"
-            title2="bbbb"
-            color="#dfb04b"
-             onPress={() => router.push('./historique/')}
+            icon="watch"
+            title="appareil"
+            title2="connecté"
+            color="#c59b41"
+             onPress={() => setAppareilModalVisible(true)}
           />
 
         </View>
 
-        {/* Indicateur de pagination */}
         <IndicateurPagination
 
           currentIndex={0}
 
-
       />
-
-
     </View>
+
+  <AppareilModal
+    visible={appareilModalVisible}
+    onClose={() => setAppareilModalVisible(false)}
+  />
 
     </ScreenContainer>
   );
@@ -84,11 +97,6 @@ export default function AccueilScreen() {
 const styles = StyleSheet.create({
 
   container:{
-
-    paddingHorizontal:22,
-
-    paddingTop:65,
-
     paddingBottom:40,
 
     flexGrow:1,

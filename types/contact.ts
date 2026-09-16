@@ -2,13 +2,15 @@ export interface Contact {
 
   id: string;
 
+  userId?: string; 
+
   ownerId: string;
 
   fullName: string;
 
   phone: string;
 
-  email?: string;
+  email?: string; 
 
   relationship: string;
 

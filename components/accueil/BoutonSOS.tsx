@@ -392,8 +392,7 @@ export default function BoutonSOS() {
       <SOSCountdown
 
         visible={showCountdown}
-
-        // 🔊 Le son est activé
+        // Le son est activé
         playSound={true}
 
 
@@ -424,6 +423,14 @@ export default function BoutonSOS() {
           if (!selectedContact) {
             return;
           }
+
+          if (!selectedContact.userId) {
+          Alert.alert(
+            "Erreur",
+            "Impossible d'identifier le compte Safety du contact."
+          );
+          return;
+        }
 
 
           // Vérifier utilisateur
@@ -467,13 +474,13 @@ export default function BoutonSOS() {
         const result = await sendSOSAlert({
 
         contactId:
-          selectedContact.id,
+          selectedContact.userId,
 
         contactName:
           selectedContact.fullName,
 
         contactPhone:
-          selectedContact.phone,
+          selectedContact.phone ?? "",
 
         contactEmail:
           selectedContact.email,

@@ -61,7 +61,6 @@ export default function PositionScreen() {
 
     return (
 
-      <ScreenContainer>
 
         <View style={styles.center}>
 
@@ -73,35 +72,32 @@ export default function PositionScreen() {
 
         </View>
 
-      </ScreenContainer>
 
     );
 
   }
 
-  return (
+return (
+  <>
+  <Stack.Screen
+    options={{
+      headerShown: false,
+    }}
+  />
 
-    <ScreenContainer>
 
-     <>
-      <Stack.Screen
-        options={{
-          headerShown: false,
-        }}
-      />
+
       
-      <CarteMap
+    <CarteMap
 
-  location={location}
+    location={location}
 
-  adresse={adresse}
+    adresse={adresse}
 
-/>
+    />
 
+  </>
 
-    </>
-
-    </ScreenContainer>
 
   );
 

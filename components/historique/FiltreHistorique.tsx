@@ -1,101 +1,60 @@
-import React from 'react';
-
+import React from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-} from 'react-native';
+} from "react-native";
 
-/**
- * ==========================================================
- * FiltreHistorique
- *
- * Barre de filtres
- * ==========================================================
- */
+ //FiltreHistorique
+
 
 const filtres = [
-  'Toutes',
-  'SOS',
-  'Position',
-  'Système',
+  "Toutes",
+  "SOS",
+  "Position",
+  "Système",
 ];
 
 interface Props {
-
   selected: string;
-
   onSelect: (filtre: string) => void;
-
 }
 
 export default function FiltreHistorique({
-
   selected,
-
   onSelect,
-
 }: Props) {
-
   return (
-
     <View style={styles.container}>
-
-      {
-
-        filtres.map((item) => (
-
-          <TouchableOpacity
-
-            key={item}
-
-            activeOpacity={0.85}
-
-            onPress={() => onSelect(item)}
-
+      {filtres.map((item) => (
+        <TouchableOpacity
+          key={item}
+          activeOpacity={0.85}
+          onPress={() => onSelect(item)}
+          style={[
+            styles.button,
+            selected === item && styles.buttonActive,
+          ]}
+        >
+          <Text
             style={[
-
-              styles.button,
-
-              selected === item && styles.buttonActive,
-
+              styles.text,
+              selected === item && styles.textActive,
             ]}
-
           >
-
-            <Text
-
-              style={[
-
-                styles.text,
-
-                selected === item && styles.textActive,
-
-              ]}
-
-            >
-
-              {item}
-
-            </Text>
-
-          </TouchableOpacity>
-
-        ))
-
-      }
-
+            {item}
+          </Text>
+        </TouchableOpacity>
+      ))}
     </View>
-
   );
-
 }
 
 const styles = StyleSheet.create({
 
   container: {
-    top:10,
+    top:5,
     height: 46,
 
     backgroundColor: '#101B36',

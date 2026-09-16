@@ -1,57 +1,70 @@
-import { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import React from "react";
+import {
+  StatusBar,
+  View,
+  StyleSheet,
+  ViewStyle,
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
 
-type Props = {
+} from "react-native-safe-area-context";
 
-  children: ReactNode;
+import {
+  spacing,
+  colors,
+} from "@/utils/theme";
 
-};
 
-export default function ScreenContainer({
-
-  children,
-
-}: Props) {
-
-  return (
-
-    <LinearGradient
-
-      colors={[
-        '#050816',
-        '#08152E',
-        '#0A1735',
-        '#040812',
-      ]}
-
-      start={{
-        x:0,
-        y:0
-      }}
-
-      end={{
-        x:1,
-        y:1
-      }}
-
-      style={styles.container}
-    >
-
-      {children}
-
-    </LinearGradient>
-
-  );
-
+interface ScreenContainerProps {
+  children: React.ReactNode;
+  style?: ViewStyle;
 }
 
+export default function ScreenContainer({ 
+  children,
+  style,
+}: ScreenContainerProps) {
+
+  const insets = useSafeAreaInsets(); 
+
+  return (
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "left", "right"]}
+    >
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="light-content"
+      />
+
+      <View style={[styles.container, style]}>
+        {children}
+      </View>
+
+    
+    </SafeAreaView>
+
+  );
+}
+
+
 const styles = StyleSheet.create({
-
-  container:{
-
-    flex:1,
-
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
   },
 
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+
+    paddingHorizontal: spacing.lg,
+
+    paddingBottom: spacing.md,
+
+    paddingTop: 20,
+  },
 });

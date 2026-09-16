@@ -1,78 +1,64 @@
-import React from 'react';
-
+import React from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-} from 'react-native';
-
-import { Ionicons } from '@expo/vector-icons';
-
-/**
- * ==========================================================
- * CarteHistorique
- *
- * Affiche un événement de l'historique
- * ==========================================================
- */
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 interface Props {
-
   icon: keyof typeof Ionicons.glyphMap;
-
   iconColor: string;
-
   iconBackground: string;
 
   title: string;
-
   date: string;
-
   description: string;
 
-  onPress?: () => void;
+  status: "pending" | "viewed" | "closed";
+  direction: "sent" | "received";
 
+  onPress?: () => void;
 }
 
 export default function CarteHistorique({
-
   icon,
-
   iconColor,
-
   iconBackground,
-
   title,
-
   date,
-
   description,
-
+  status,
+  direction,
   onPress,
-
 }: Props) {
 
+  const statusColor =
+    status === "pending"
+      ? "#FF6B6B"
+      : status === "viewed"
+      ? "#55AFFF"
+      : "#6FD08C";
+
+  const statusLabel =
+    status === "pending"
+      ? "En cours"
+      : status === "viewed"
+      ? "Consultée"
+      : "Terminée";
+
   return (
-
     <TouchableOpacity
-
       activeOpacity={0.85}
-
       style={styles.card}
-
       onPress={onPress}
-
     >
-
-      {/* Icône */}
 
       <View
         style={[
           styles.iconContainer,
-          {
-            backgroundColor: iconBackground,
-          },
+          { backgroundColor: iconBackground },
         ]}
       >
         <Ionicons
@@ -82,16 +68,39 @@ export default function CarteHistorique({
         />
       </View>
 
-      {/* Informations */}
-
       <View style={styles.content}>
 
-        <Text
-          style={styles.title}
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
+        <View style={styles.header}>
+
+          <Text
+            style={styles.title}
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor:
+                  statusColor + "25",
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.badgeText,
+                {
+                  color: statusColor,
+                },
+              ]}
+            >
+              {statusLabel}
+            </Text>
+          </View>
+
+        </View>
 
         <Text style={styles.date}>
           {date}
@@ -101,9 +110,40 @@ export default function CarteHistorique({
           {description}
         </Text>
 
-      </View>
+        <View style={styles.directionRow}>
+          <Ionicons
+            name={
+              direction === "sent"
+                ? "arrow-up"
+                : "arrow-down"
+            }
+            size={13}
+            color={
+              direction === "sent"
+                ? "#FF6B6B"
+                : "#55AFFF"
+            }
+          />
 
-      {/* Flèche */}
+          <Text
+            style={[
+              styles.directionText,
+              {
+                color:
+                  direction === "sent"
+                    ? "#FF6B6B"
+                    : "#55AFFF",
+              },
+            ]}
+          >
+            {direction === "sent"
+              ? "Alerte envoyée"
+              : "Alerte reçue"}
+          </Text>
+
+        </View>
+
+      </View>
 
       <Ionicons
         name="chevron-forward"
@@ -112,87 +152,83 @@ export default function CarteHistorique({
       />
 
     </TouchableOpacity>
-
   );
-
 }
 
 const styles = StyleSheet.create({
-
   card: {
-
-    height: 110,
-
-    backgroundColor: '#10203f',
-
+    minHeight: 115,
+    backgroundColor: "#10203F",
     borderRadius: 18,
-
-    flexDirection: 'row',
-
-    alignItems: 'center',
-
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 16,
-
-    marginBottom: 5,
-
+    paddingVertical: 15,
+    marginBottom: 8,
     borderWidth: 0.2,
-
-    borderColor: '#22345B',
-
+    borderColor: "#22345B",
   },
 
   iconContainer: {
-
     width: 48,
-
     height: 48,
-
     borderRadius: 24,
-
-    justifyContent: 'center',
-
-    alignItems: 'center',
-
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   content: {
-
     flex: 1,
-
     marginLeft: 14,
-
     marginRight: 10,
+  },
 
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
 
   title: {
-
-    color: '#FFFFFF',
-
+    flex: 1,
+    color: "#FFF",
     fontSize: 16,
+    fontWeight: "700",
+    marginRight: 8,
+  },
 
-    fontWeight: '700',
+  badge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+  },
 
+  badgeText: {
+    fontSize: 11,
+    fontWeight: "700",
   },
 
   date: {
-
-    color: '#93A2C8',
-
+    color: "#93A2C8",
     fontSize: 12,
-
-    marginTop: 8,
-
+    marginTop: 7,
   },
 
   description: {
-
-    color: '#C7D1E6',
-
+    color: "#C7D1E6",
     fontSize: 13,
-
-    marginTop: 15,
-
+    marginTop: 10,
   },
 
+  directionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 10,
+  },
+
+  directionText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
 });

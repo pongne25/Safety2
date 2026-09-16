@@ -13,6 +13,7 @@ import {
   useAudioPlayerStatus,
 } from "expo-audio";
 
+
 interface SOSCountdownProps {
   visible: boolean;
   onCancel: () => void;
@@ -72,6 +73,7 @@ export default function SOSCountdown({
     }
 
     setCount(3);
+
     setActive(false);
 
     let current = 3;

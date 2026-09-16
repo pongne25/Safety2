@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    top:15,
     color: '#FFFFFF',
 
     fontSize: 26,
@@ -58,8 +57,7 @@ const styles = StyleSheet.create({
   subtitle: {
 
     marginTop: 4,
-    top:15,
-
+    
     color: '#8E9BB8',
 
     fontSize: 13,

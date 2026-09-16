@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Dimensions,
   StatusBar,
+  Image
 } from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,10 +34,13 @@ return (
       />
 
       <ImageBackground
-        source={require("../../assets/images/safety-welcome-bg.png")}
+        source={require("../../assets/images/logoSafety2.png")}
         style={styles.background}
         resizeMode="cover"
       >
+
+   
+
 
         {/* DARK GRADIENT OVERLAY */}
 
@@ -48,7 +52,7 @@ return (
             "rgba(5, 7, 17, 0.98)",
           ]}
           locations={[0, 0.32, 0.65, 1]}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
 
         {/* MAIN CONTENT */}
@@ -60,11 +64,7 @@ return (
           <View style={styles.logoSection}>
 
             <View >
-              <Ionicons
-                name="shield-checkmark" //plus tard le logo de safety
-                size={40}
-                color="#fcf9f9"
-              />
+         
             </View>
 
             
@@ -113,7 +113,7 @@ return (
             <TouchableOpacity
               activeOpacity={0.85}
               style={styles.loginButton}
-              onPress={() => router.push("/(auth)/login")}
+              onPress={() => router.push("/(auth)/register")}
             >
               <Text style={styles.loginText}>
                 S'inscrire

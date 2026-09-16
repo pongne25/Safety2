@@ -123,6 +123,27 @@ export default function ParametreScreen() {
 
 
 
+<TouchableOpacity
+  activeOpacity={0.8}
+  style={styles.logoutButton}
+>
+<View style={styles.logoutIconContainer}>
+  <View style={styles.glow} />
+    <View style={styles.glow2} />
+
+
+  <Ionicons
+    name="log-out-outline"
+    size={25}
+    color="#FF5C5C"
+  />
+</View>
+
+
+  <Text style={styles.logoutText} onPress={confirmLogout}>
+    Se déconnecter
+  </Text>
+</TouchableOpacity>
 
 
 <SectionParametre
@@ -153,7 +174,7 @@ export default function ParametreScreen() {
 
 </SectionParametre>
 
-
+{/* 
 <TouchableOpacity
   activeOpacity={0.8}
   style={styles.logoutButton}
@@ -174,7 +195,7 @@ export default function ParametreScreen() {
   <Text style={styles.logoutText} onPress={confirmLogout}>
     Se déconnecter
   </Text>
-</TouchableOpacity>
+</TouchableOpacity> */}
 
 {/* <SectionParametre
 
@@ -227,16 +248,14 @@ const styles = StyleSheet.create({
   container: {
 
     flex: 1,
-
-    paddingTop: 50,
-
+    
   },
 
    content: {
-  paddingHorizontal: 15,
-  paddingTop: 20,
+
   paddingBottom: 40,
   flexGrow:1,
+
 },
 
   title: {

@@ -650,8 +650,6 @@ if (!phone.trim()) {
 
     position:'absolute',
 
-    top:45,
-
     left:5,
 
     zIndex:10,
@@ -665,8 +663,6 @@ if (!phone.trim()) {
   iconContainer:{
 
     alignItems:'center',
-
-    marginTop:65,
 
   },
 
@@ -732,7 +728,6 @@ if (!phone.trim()) {
   },
 
   content: {
-  paddingHorizontal: 20,
   paddingTop: 20,
   paddingBottom: 40,
   flexGrow:1,

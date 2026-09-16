@@ -13,6 +13,10 @@ import ContactCard from './ContactCard';
 import { useContacts } from '@/hooks/useContact';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useEffect, useState } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "@/firebase/config";
+
 /**
  * Liste des contacts d'urgence.
  *
@@ -22,6 +26,25 @@ import { Ionicons } from '@expo/vector-icons';
  */
 export default function ContactList() {
   const { contacts } = useContacts();
+
+  const [emergencyContacts, setEmergencyContacts] = useState<any[]>([]);
+
+useEffect(() => {
+  const unsubscribe = onSnapshot(
+    collection(db, "contactUrgence"),
+    (snapshot) => {
+      const data = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setEmergencyContacts(data);
+    }
+  );
+
+  return unsubscribe;
+}, []);
+
 
   return (
     <View>
@@ -95,46 +118,32 @@ export default function ContactList() {
     
 
       <FlatList
-      /**
-       * Données à afficher.
-       */
-      data={contacts}
+  data={contacts}
+  keyExtractor={(item) => item.id}
+  renderItem={({ item }) => <ContactCard contact={item} />}
+  contentContainerStyle={styles.listContent}
+ ListHeaderComponent={
+  <>
+    <Text style={styles.sectionTitle}>Contacts d'urgence</Text>
 
-      /**
-       * Clé unique.
-       */
-      keyExtractor={(item) => item.id}
+    {emergencyContacts.map((contact) => (
+      <ContactCard
+        key={contact.id}
+        contact={contact}
+        isEmergency
+      />
+    ))}
 
-      /**
-       * Affichage d'un contact.
-       */
-      renderItem={({ item }) => (
-        <ContactCard contact={item} />
-      )}
-
-      /**
-       * Marges internes de la liste.
-       */
-      contentContainerStyle={styles.listContent}
-
-      /**
-       * En-tête de la liste.
-       */
-
-      /**
-       * Message si aucun contact.
-       */
-      ListEmptyComponent={
-        <Text style={styles.emptyText}>
-          Aucun contact.
-        </Text>
-      }
-
-      /**
-       * Cache la barre de défilement.
-       */
-      showsVerticalScrollIndicator={true}
-    />
+    <Text style={[styles.sectionTitle, { marginTop: 22 }]}>
+      Mes contacts
+    </Text>
+  </>
+}
+  ListEmptyComponent={
+    <Text style={styles.emptyText}>Aucun contact.</Text>
+  }
+  showsVerticalScrollIndicator={true}
+/>
 
     </View>
 
@@ -147,7 +156,6 @@ const styles = StyleSheet.create({
    * Marges de toute la liste.
    */
   listContent: {
-    paddingHorizontal: 15,
     paddingTop: 1,
     paddingBottom: 250,
   },
@@ -161,9 +169,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 5,
-    paddingTop: 30,
-    paddingHorizontal: 20,
-
     
   },
 
@@ -176,6 +181,13 @@ const styles = StyleSheet.create({
     color:'white'
 
   },
+
+  sectionTitle: {
+  color: "#FFFFFF",
+  fontSize: 18,
+  fontWeight: "700",
+  marginBottom: 12,
+},
   
   addButton:{
 
@@ -219,7 +231,7 @@ const styles = StyleSheet.create({
    * Message si la liste est vide.
    */
   emptyText: {
-    marginTop: 250,
+    marginTop: 50,
     textAlign: 'center',
     color: 'white',
     fontWeight: 'bold',
